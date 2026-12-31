@@ -134,7 +134,7 @@ sequenceDiagram
 |--------|------|------|------|
 | `MEAS_CMD` | `0xC0` | Master → 전체 | `[seq][tx_id][ch][n]` 라운드 통지 |
 | `IQ_REPORT` | `0xC3` | 청취자 → Master | `[seq][tx_id][ch][rx_id][frag_idx][n_frags][n_samp]` + IQ. 조각당 최대 20샘플(88바이트) |
-| `IQ_RELAY` | `0xC4` | Slave → 형제(브로드캐스트) | Master로 직접 못 보낸 레코드를 형제가 대신 전달 (5절 참고) |
+| `IQ_RELAY` | `0xC4` | Slave → 형제(브로드캐스트) | Master로 직접 못 보낸 레코드를 형제가 대신 전달 |
 | `ID_ANNOUNCE` | `0xA0` | Slave → Master | `device_id` + EUI-64 |
 | `POLL_REQUEST` / `POLL_RESPONSE` | `0xB0` / `0xB1` | Master ↔ Slave | 생존, 펌웨어 버전, 롤백 가드 상태 |
 | `OTA_PREPARE` / `OTA_PREPARE_ACK` | `0xF0` / `0xF1` | Master ↔ Slave | OTA 수신 준비 |
@@ -263,20 +263,7 @@ sequenceDiagram
 
 ---
 
-## 5. 현재 상태와 알려진 한계
-
-- **지상 시험**: 2026-08-12 커밋 기록 기준으로 100회 중 약 55회 성공 단계입니다.
-- **중계(`IQ_RELAY`)**: Slave 쪽 송신·전달은 구현되어 있지만, Master(`cubesat_TX_IWSB/app_process.c`)에는 `0xC4`를 받아 처리하는 코드가 아직 없습니다. 형제가 대신 보낸 조각은 Master에서 버려집니다.
-- **측정 채널 목록**: `meas_ch_list[]`에 home 채널(0)이 들어 있습니다. 같은 파일의 주석은 home 채널에서 연속 송신하면 폴링과 재가입이 막히므로 넣지 말라고 설명하고 있어, 코드와 주석이 어긋나 있습니다.
-- **`0x01` DATA 명령**: 로그만 남기고 OBC로 돌려주는 응답은 없습니다.
-- **`ota_start` CLI**: I2C 없이 OTA를 시작하는 시험 전용 명령입니다. 비행 전에 제거할 대상으로 표시되어 있습니다.
-- **첫 OTA**: golden 이미지가 아직 없어 롤백으로 보호되지 않습니다.
-- **TX/RX 교차 설치**: `verifyImage`는 이미지가 Master용인지 Slave용인지 구분하지 못합니다. 운용 규칙으로 피해야 합니다.
-- **외부 플래시 크기**: 롤백 영역과 로그 영역은 4 MB 플래시를 전제로 합니다. 플래시가 작으면 해당 기능이 스스로 꺼집니다.
-
----
-
-## 6. 메모리 맵
+## 5. 메모리 맵
 
 **외부 SPI 플래시 (4 MB)**
 
@@ -300,9 +287,9 @@ IQ 측정 결과는 플래시에 쓰지 않고 RAM 링버퍼(127 레코드)에�
 
 ---
 
-## 7. 빌드와 플래싱
+## 6. 빌드와 플래싱
 
-### 7.1 준비
+### 6.1 준비
 
 1. Simplicity Studio v5와 Gecko SDK 4.5.0(Flex SDK 포함)을 설치합니다.
 2. File → Import로 프로젝트 폴더를 불러옵니다.
@@ -310,7 +297,7 @@ IQ 측정 결과는 플래시에 쓰지 않고 RAM 링버퍼(127 레코드)에�
 
 빌드 폴더(`GNU ARM v12.2.1 - Default/`)의 makefile과 오브젝트 파일은 Studio가 빌드할 때마다 다시 만들기 때문에 저장소에 넣지 않습니다(`.gitignore`). 펌웨어 결과물(`.s37`, `.hex`, `.bin`, `.gbl`, `.axf`)은 들어 있습니다.
 
-### 7.2 최초 플래싱 (J-Link, 보드당 1회)
+### 6.2 최초 플래싱 (J-Link, 보드당 1회)
 
 ```bash
 # 1) 부트로더 — 1단계 부트로더가 들어 있는 combined 파일을 써야 함
@@ -323,7 +310,7 @@ commander flash cubesat_RX_IWSB.s37     # Slave 보드 (device_id별로 빌드, 
 
 `.bin`은 주소 정보가 없어 부트로더를 덮어쓸 수 있으므로 `.s37`이나 `.hex`를 씁니다.
 
-### 7.3 OTA용 이미지 만들기
+### 6.3 OTA용 이미지 만들기
 
 ```bash
 commander gbl create app.gbl --app app.s37
@@ -331,7 +318,7 @@ commander gbl create app.gbl --app app.s37
 
 각 프로젝트의 `connect_create_gbl_image.sh` / `.bat`로도 만들 수 있습니다. 압축과 서명은 부트로더에 해당 구성요소가 있을 때만 쓰며, 이 프로젝트는 기본 GBL로 동작합니다.
 
-### 7.4 부트로더 설정
+### 6.4 부트로더 설정
 
 | 설정 | 값 |
 |------|-----|
@@ -339,7 +326,7 @@ commander gbl create app.gbl --app app.s37
 | `BTL_STORAGE_BASE_ADDRESS` | `0` |
 | `SLOT0_START` / `SLOT0_SIZE` | `0` / `524288` |
 
-### 7.5 예제에서 프로젝트를 새로 만들 때
+### 6.5 예제에서 프로젝트를 새로 만들 때
 
 기반 예제는 Master가 **Connect - SoC Sink**, Slave가 **Connect - SoC Sensor**입니다. 추가한 주요 구성요소는 다음과 같습니다.
 
@@ -351,7 +338,7 @@ commander gbl create app.gbl --app app.s37
 
 ---
 
-## 8. 지상 시험용 CLI (Master)
+## 7. 지상 시험용 CLI (Master)
 
 | 명령 | 용도 |
 |------|------|
@@ -370,7 +357,7 @@ commander gbl create app.gbl --app app.s37
 
 ---
 
-## 9. 참고 문서
+## 8. 참고 문서
 
 - [UG435.06: Bootloading and OTA with Silicon Labs Connect](https://www.silabs.com/documents/public/user-guides/ug435-06-bootloading-and-ota-with-connect-v3x.pdf)
 - [UG489: Silicon Labs Gecko Bootloader User Guide (GSDK 4.0+)](https://www.silabs.com/documents/public/user-guides/ug489-gecko-bootloader-user-guide-gsdk-4.pdf)

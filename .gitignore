@@ -7,3 +7,8 @@
 **/GNU ARM v*/**/makefile
 **/GNU ARM v*/**/makefile.bak
 **/GNU ARM v*/**/*.map
+
+# Simplicity Studio 작업공간의 개인 데이터 (내장 브라우저 프로필, Eclipse 메타데이터).
+# 쿠키·로그인 정보·작업 기록이 들어 있으므로 저장소에 올리지 않는다.
+/.browser/
+/.metadata/
