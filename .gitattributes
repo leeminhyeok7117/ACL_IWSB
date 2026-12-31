@@ -1,0 +1,6 @@
+# GitHub 언어 비율(Languages)에서 제외할 파일.
+# 직접 작성한 코드가 아니라 Simplicity Studio가 생성하거나 SDK에서 가져온 보조 파일이다.
+*.html linguist-detectable=false
+*.ld   linguist-detectable=false
+*.sh   linguist-detectable=false
+*.bat  linguist-detectable=false
