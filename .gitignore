@@ -1,0 +1,9 @@
+# Simplicity Studio 빌드 폴더("GNU ARM v12.2.1 - Default")의 중간 산출물.
+# 빌드할 때마다 Studio가 .cproject 기준으로 다시 만들기 때문에 저장소에 둘 필요가 없다.
+# 펌웨어 결과물(.gbl .hex .s37 .bin .axf .out)은 그대로 추적한다.
+**/GNU ARM v*/**/*.o
+**/GNU ARM v*/**/*.d
+**/GNU ARM v*/**/*.mk
+**/GNU ARM v*/**/makefile
+**/GNU ARM v*/**/makefile.bak
+**/GNU ARM v*/**/*.map
